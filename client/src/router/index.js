@@ -204,7 +204,7 @@ router.beforeEach(async (to, from, next) => {
   // 5. CHECK MINING COMPLETE
   // ============================================================================
 
-  if (to.meta.requiresResults && !resultsStore.hasResults) {
+  if (to.meta.requiresResults && !resultsStore.hasResults && !sessionStore.hasResults) {
     console.log('[Router] No results, redirecting to processing');
     return next('/processing');
   }

@@ -220,6 +220,8 @@ const handleContinue = () => {
     router.push('/upload');
   } else if (!sessionStore.config) {
     router.push('/configure');
+  } else if (resultsStore.hasResults || sessionStore.hasResults) {
+    router.push('/results');
   } else {
     router.push('/processing');
   }

@@ -26,21 +26,23 @@
 
     <!-- Birthright role (pinned at top if present) -->
     <div v-if="birthrightRole" class="mb-3">
-      <div class="card border-primary">
-        <div class="card-body py-2 px-3">
-          <div class="d-flex justify-content-between align-items-start">
-            <div>
-              <h6 class="mb-0 text-primary">{{ birthrightRole.role_name }}</h6>
-              <small class="text-muted">{{ birthrightRole.role_id }}</small>
+      <router-link :to="`/roles/${birthrightRole.role_id}`" class="text-decoration-none">
+        <div class="card border-primary">
+          <div class="card-body py-2 px-3">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <h6 class="mb-0 text-primary">{{ birthrightRole.role_name }}</h6>
+                <small class="text-muted">{{ birthrightRole.role_id }}</small>
+              </div>
+              <span class="badge bg-primary">Baseline</span>
             </div>
-            <span class="badge bg-primary">Baseline</span>
-          </div>
-          <div class="d-flex gap-3 mt-2 text-muted small">
-            <span>{{ birthrightRole.entitlement_count }} entitlements</span>
-            <span>Applies to all users</span>
+            <div class="d-flex gap-3 mt-2 text-muted small">
+              <span>{{ birthrightRole.entitlement_count }} entitlements</span>
+              <span>Applies to all users</span>
+            </div>
           </div>
         </div>
-      </div>
+      </router-link>
     </div>
 
     <!-- Role list -->

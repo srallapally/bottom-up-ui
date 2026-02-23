@@ -6,7 +6,7 @@
  */
 
 import { defineStore } from 'pinia';
-import api from '@/services/api';
+import api, { pollStatus } from '@/services/api';
 import { validateFile } from '@/services/csv';
 
 export const useSessionStore = defineStore('session', {
@@ -21,7 +21,8 @@ export const useSessionStore = defineStore('session', {
     processedStats: null,  // { total_users, total_entitlements, apps, ... }
     config: null,          // Mining config object
     loading: false,
-    error: null
+    error: null,
+    hasResults: false
   }),
 
   getters: {
@@ -221,6 +222,7 @@ export const useSessionStore = defineStore('session', {
 
         // Hydrate processed stats
         this.processedStats = status.stats || null;
+        this.hasResults = !!status.has_results;
 
         // Load config if one was saved
         if (status.has_config) {
@@ -354,10 +356,20 @@ export const useSessionStore = defineStore('session', {
       try {
         console.log('[Session] Processing files...');
 
-        // POST /api/sessions/{id}/process
         const response = await api.processFiles(this.currentSession.session_id);
 
-        this.processedStats = response.stats;
+        if (response.status === 'PROCESSING') {
+          // GCP async path: poll until PROCESSED
+          console.log('[Session] Processing dispatched as Cloud Run job, polling...');
+          const statusData = await pollStatus(
+              this.currentSession.session_id,
+              (data) => data.status === 'PROCESSED'
+          );
+          this.processedStats = statusData.stats;
+        } else {
+          // Local sync path: stats returned immediately
+          this.processedStats = response.stats;
+        }
 
         console.log('[Session] Files processed:', {
           users: this.processedStats.total_users,

@@ -160,6 +160,45 @@ function escapeHtml (text) {
 // API METHODS
 // ============================================================================
 
+// ============================================================================
+// POLLING HELPER
+// ============================================================================
+
+/**
+ * Poll GET /sessions/{id}/status until a terminal condition is reached.
+ *
+ * Resolves with the final status response object.
+ * Rejects if status === "FAILED" or timeout exceeded.
+ *
+ * @param {string} sessionId
+ * @param {function} until - (statusData) => boolean, return true to stop polling
+ * @param {number} timeout - ms before giving up (default 5 min)
+ * @param {number} interval - ms between polls (default 3s)
+ */
+async function pollStatus(sessionId, until, timeout = 300000, interval = 3000) {
+  const deadline = Date.now() + timeout
+
+  while (Date.now() < deadline) {
+    const { data } = await api.get(`/sessions/${sessionId}/status`)
+
+    if (data.status === 'FAILED') {
+      throw Object.assign(new Error(data.error || 'Operation failed'), {
+        userMessage: data.error || 'The operation failed. Please try again.'
+      })
+    }
+
+    if (until(data)) {
+      return data
+    }
+
+    await new Promise(resolve => setTimeout(resolve, interval))
+  }
+
+  throw Object.assign(new Error('Operation timed out'), {
+    userMessage: 'The operation is taking longer than expected. Please refresh and check back.'
+  })
+}
+
 const apiService = {
   // Health check
   async health () {
@@ -258,4 +297,4 @@ const apiService = {
 }
 
 export default apiService
-export { api }
+export { api, pollStatus }

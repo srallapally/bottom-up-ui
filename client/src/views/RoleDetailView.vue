@@ -201,6 +201,8 @@ const maxMembers = 50;
 
 const role = computed(() => {
   const roleId = route.params.roleId;
+  const br = resultsStore.birthrightRole;
+  if (br && br.role_id === roleId) return br;
   return resultsStore.roles.find(r => r.role_id === roleId) || null;
 });
 

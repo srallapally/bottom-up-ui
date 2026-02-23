@@ -13,11 +13,11 @@ import Papa from 'papaparse';
 
 const REQUIRED_COLUMNS = {
     identities: ['USR_ID'],
-    assignments: ['USR_ID', 'APP_ID', 'ENT_ID'],
+    assignments: ['USR_ID', 'ENT_ID'],
     entitlements: ['APP_ID', 'ENT_ID', 'ENT_NAME']
 };
 
-const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB
 
 const FILE_TYPE_LABELS = {
     identities: 'Identities',
@@ -51,8 +51,10 @@ export function validateCSVFile(file, fileType) {
     }
 
     // Check file size
+    const sizeMB = (file.size / 1024 / 1024).toFixed(1);
+    console.log(`File size (${sizeMB}MB)`);
+    console.log(`Max file size ${MAX_FILE_SIZE}`);
     if (file.size > MAX_FILE_SIZE) {
-        const sizeMB = (file.size / 1024 / 1024).toFixed(1);
         errors.push(`File size exceeds 10MB limit (${sizeMB}MB)`);
     }
 

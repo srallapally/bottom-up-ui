@@ -177,7 +177,7 @@ onMounted(async () => {
 
     // Filter out ID columns and internal fields
     availableColumns.value = identitiesFile.columns.filter(col =>
-        !['user_id', 'id', 'ID', 'User_ID'].includes(col)
+        !['user_id',,'USR_ID', 'id', 'ID', 'User_ID'].includes(col)
     );
 
     console.log('[UserAttributesConfig] Loaded columns:', availableColumns.value);
